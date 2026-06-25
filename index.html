@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tuck Shop Manager</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #17211b;
+  --muted: #617067;
+  --panel: #ffffff;
+  --soft: #f4f0e8;
+  --line: #ddd6c8;
+  --green: #216e4e;
+  --green-soft: #dff3e7;
+  --blue: #28649c;
+  --blue-soft: #e1eef9;
+  --coral: #b34835;
+  --coral-soft: #f8e3dc;
+  --amber: #9b6a00;
+  --amber-soft: #fff1c9;
+  --shadow: 0 18px 45px rgba(36, 45, 40, 0.12);
+  --radius: 8px;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #f8f5ef 0%, #eef5f2 100%);
+  color: var(--ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.toast {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 20;
+  max-width: min(420px, calc(100vw - 36px));
+  padding: 13px 16px;
+  border: 1px solid rgba(33, 110, 78, 0.22);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  transform: translateY(-20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.login-view {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-panel {
+  width: min(420px, 100%);
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.brand-mark {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.brand-mark.small {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.login-panel h1 {
+  margin: 20px 0 20px;
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1;
+}
+
+.login-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  border-right: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-brand strong,
+.sidebar-brand span {
+  display: block;
+}
+
+.sidebar-brand span,
+.eyebrow,
+.summary-card span,
+.admin-card span,
+.user-strip span,
+.table-toolbar span {
+  color: var(--muted);
+}
+
+.nav-tabs {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-tab {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.nav-tab.is-active {
+  border-color: rgba(33, 110, 78, 0.25);
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.user-strip {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.content {
+  min-width: 0;
+  padding: 28px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.topbar h2,
+.section-heading h3,
+.panel-block h4,
+.modal h3 {
+  margin: 0;
+}
+
+.topbar h2 {
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  line-height: 1;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.summary-grid,
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.summary-card,
+.admin-card,
+.panel-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 8px 26px rgba(36, 45, 40, 0.06);
+}
+
+.summary-card,
+.admin-card {
+  min-height: 104px;
+  display: grid;
+  align-content: space-between;
+  padding: 18px;
+}
+
+.summary-card strong,
+.admin-card strong {
+  font-size: 1.55rem;
+}
+
+.alert-card {
+  background: var(--amber-soft);
+  border-color: rgba(155, 106, 0, 0.22);
+}
+
+.tab-panel {
+  display: grid;
+  gap: 20px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.section-heading.tight {
+  margin-bottom: 12px;
+}
+
+.section-heading p,
+.modal p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.item-form {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 43px;
+  border: 1px solid #cfc7b7;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 11px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(33, 110, 78, 0.14);
+}
+
+.form-readout {
+  min-height: 43px;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: var(--blue-soft);
+}
+
+.form-readout span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.form-readout strong {
+  color: var(--blue);
+}
+
+.primary-button,
+.secondary-button,
+.ghost-button,
+.danger-button,
+.icon-button,
+.import-button {
+  min-height: 42px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  padding: 10px 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.primary-button {
+  background: var(--green);
+  color: #fff;
+}
+
+.secondary-button,
+.import-button {
+  border-color: #cfc7b7;
+  background: #fff;
+  color: var(--ink);
+}
+
+.ghost-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.danger-button {
+  background: var(--coral);
+  color: #fff;
+}
+
+.icon-button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-color: #cfc7b7;
+  background: #fff;
+  color: var(--ink);
+}
+
+.icon-button.sell-action {
+  border-color: rgba(33, 110, 78, 0.25);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.full-width {
+  width: 100%;
+}
+
+.import-button {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.import-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 14px;
+}
+
+.search-field {
+  width: min(360px, 100%);
+}
+
+.search-field.compact {
+  width: min(300px, 100%);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+th,
+td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #ece5da;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.item-title {
+  display: grid;
+  gap: 3px;
+}
+
+.item-title span {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.badge.warning {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.badge.danger {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+
+.low-stock-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sell-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.sell-card {
+  min-height: 206px;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.sell-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sell-card h4 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.sell-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.sell-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sell-metrics div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 7px;
+  background: #f7f4ee;
+}
+
+.sell-metrics span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.sell-metrics strong {
+  overflow-wrap: anywhere;
+}
+
+.admin-grid {
+  margin-bottom: 0;
+}
+
+.split-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.panel-block {
+  padding: 18px;
+}
+
+.empty-state {
+  padding: 22px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.modal {
+  width: min(420px, calc(100vw - 28px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.modal::backdrop {
+  background: rgba(20, 27, 24, 0.42);
+}
+
+.modal form {
+  display: grid;
+  gap: 14px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.danger-modal {
+  border-color: rgba(179, 72, 53, 0.35);
+}
+
+@media (max-width: 1040px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .nav-tabs {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+  }
+
+  .user-strip {
+    margin-left: auto;
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .summary-grid,
+  .admin-grid {
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+
+  .item-form {
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .content,
+  .sidebar,
+  .login-view {
+    padding: 16px;
+  }
+
+  .login-panel {
+    padding: 22px;
+  }
+
+  .topbar,
+  .section-heading,
+  .table-toolbar,
+  .split-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .summary-grid,
+  .admin-grid,
+  .item-form {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-actions,
+  .modal-actions {
+    justify-content: stretch;
+  }
+
+  .topbar-actions > *,
+  .modal-actions > * {
+    width: 100%;
+  }
+
+  .user-strip {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .sell-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="login-view" id="loginView">
+    <section class="login-panel">
+      <div class="brand-mark" aria-hidden="true">TS</div>
+      <h1>Tuck Shop Manager</h1>
+      <form id="loginForm" class="form-grid">
+        <label>
+          Username
+          <input id="loginUsername" name="username" type="text" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="primary-button full-width">Log in</button>
+      </form>
+      <p class="login-note">Default admin: <strong>admin</strong> / <strong>admin</strong></p>
+    </section>
+  </main>
+
+  <div class="app-shell is-hidden" id="appShell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark small" aria-hidden="true">TS</div>
+        <div>
+          <strong>Tuck Shop</strong>
+          <span>Management</span>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button type="button" class="nav-tab is-active" data-tab="stock">Stock</button>
+        <button type="button" class="nav-tab" data-tab="sell">Sell</button>
+        <button type="button" class="nav-tab admin-only" data-tab="admin">Admin</button>
+      </nav>
+      <div class="user-strip">
+        <span id="signedInAs"></span>
+        <button type="button" id="logoutButton" class="ghost-button">Log out</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Local dashboard</p>
+          <h2 id="pageTitle">Stock Management</h2>
+        </div>
+        <div class="topbar-actions admin-only">
+          <button type="button" id="exportButton" class="secondary-button" title="Download a JSON backup">Backup</button>
+          <label class="import-button secondary-button" title="Restore from a JSON backup">
+            Restore
+            <input id="importInput" type="file" accept="application/json">
+          </label>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="Summary">
+        <article class="summary-card">
+          <span>Stock value</span>
+          <strong id="stockValue">GBP 0.00</strong>
+        </article>
+        <article class="summary-card">
+          <span>Potential profit</span>
+          <strong id="potentialProfit">GBP 0.00</strong>
+        </article>
+        <article class="summary-card alert-card">
+          <span>Low stock</span>
+          <strong id="lowStockCount">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Lifetime profit</span>
+          <strong id="lifetimeProfit">GBP 0.00</strong>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="stockTab" data-panel="stock">
+        <div class="section-heading">
+          <div>
+            <h3>Stock Management</h3>
+            <p>Track cost, selling price, quantity, and profit per item.</p>
+          </div>
+          <button type="button" id="clearItemFormButton" class="secondary-button">New item</button>
+        </div>
+
+        <form id="itemForm" class="item-form">
+          <input id="itemId" type="hidden">
+          <label>
+            Item name
+            <input id="itemName" type="text" required placeholder="Chocolate bar">
+          </label>
+          <label>
+            Category
+            <input id="itemCategory" type="text" placeholder="Snacks">
+          </label>
+          <label>
+            Bought price
+            <input id="buyPrice" type="text" inputmode="decimal" required placeholder="0.30">
+          </label>
+          <label>
+            Selling price
+            <input id="sellPrice" type="text" inputmode="decimal" required placeholder="0.60">
+          </label>
+          <label>
+            Current stock
+            <input id="quantity" type="text" inputmode="numeric" required placeholder="25">
+          </label>
+          <label>
+            Low stock alert
+            <input id="lowStock" type="text" inputmode="numeric" required value="5">
+          </label>
+          <div class="form-readout">
+            <span>Profit each</span>
+            <strong id="profitPreview">GBP 0.00</strong>
+          </div>
+          <button type="submit" class="primary-button">Save item</button>
+        </form>
+
+        <div class="table-toolbar">
+          <label class="search-field">
+            Search stock
+            <input id="stockSearch" type="search" placeholder="Find an item">
+          </label>
+          <span id="stockCountLabel"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Cost</th>
+                <th>Sell</th>
+                <th>Profit each</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-panel is-hidden" id="sellTab" data-panel="sell">
+        <div class="section-heading">
+          <div>
+            <h3>Selling</h3>
+            <p>Record sales and remove the sold quantity from stock.</p>
+          </div>
+          <label class="search-field compact">
+            Search items
+            <input id="sellSearch" type="search" placeholder="Find an item to sell">
+          </label>
+        </div>
+        <div id="lowStockList" class="low-stock-list"></div>
+        <div id="sellGrid" class="sell-grid"></div>
+      </section>
+
+      <section class="tab-panel is-hidden" id="adminTab" data-panel="admin">
+        <div class="section-heading">
+          <div>
+            <h3>Admin</h3>
+            <p>Review lifetime totals, users, sales, stock activity, and passwords.</p>
+          </div>
+          <button type="button" id="selfDestructButton" class="danger-button">Self destruct reset</button>
+        </div>
+
+        <div class="admin-grid">
+          <article class="admin-card">
+            <span>Lifetime sales</span>
+            <strong id="adminSalesCount">0</strong>
+          </article>
+          <article class="admin-card">
+            <span>Units sold</span>
+            <strong id="adminUnitsSold">0</strong>
+          </article>
+          <article class="admin-card">
+            <span>Revenue</span>
+            <strong id="adminRevenue">GBP 0.00</strong>
+          </article>
+          <article class="admin-card">
+            <span>Profit</span>
+            <strong id="adminProfit">GBP 0.00</strong>
+          </article>
+        </div>
+
+        <div class="split-layout">
+          <section class="panel-block">
+            <h4>Create Account</h4>
+            <form id="createUserForm" class="form-grid">
+              <label>
+                Name
+                <input id="newDisplayName" type="text" required placeholder="Alex">
+              </label>
+              <label>
+                Username
+                <input id="newUsername" type="text" required placeholder="alex">
+              </label>
+              <label>
+                Password
+                <input id="newPassword" type="password" required minlength="4">
+              </label>
+              <label>
+                Role
+                <select id="newRole">
+                  <option value="seller">Seller</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              <button type="submit" class="primary-button full-width">Create account</button>
+            </form>
+          </section>
+
+          <section class="panel-block">
+            <h4>Change Password</h4>
+            <form id="passwordForm" class="form-grid">
+              <label>
+                Account
+                <select id="passwordUser"></select>
+              </label>
+              <label>
+                New password
+                <input id="passwordValue" type="password" required minlength="4">
+              </label>
+              <button type="submit" class="secondary-button full-width">Update password</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="panel-block">
+          <div class="section-heading tight">
+            <div>
+              <h4>People Profit</h4>
+              <p>Profit made by each person from recorded sales.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Person</th>
+                  <th>Sales</th>
+                  <th>Units</th>
+                  <th>Revenue</th>
+                  <th>Profit</th>
+                </tr>
+              </thead>
+              <tbody id="peopleProfitBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <div class="section-heading tight">
+            <div>
+              <h4>Accounts</h4>
+              <p>Created accounts and roles.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <div class="section-heading tight">
+            <div>
+              <h4>Sales Log</h4>
+              <p>Who sold what and how much profit it made.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Seller</th>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Revenue</th>
+                  <th>Profit</th>
+                </tr>
+              </thead>
+              <tbody id="salesLogBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel-block">
+          <div class="section-heading tight">
+            <div>
+              <h4>Stock Activity</h4>
+              <p>Who added or edited stock.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>User</th>
+                  <th>Action</th>
+                  <th>Item</th>
+                  <th>Qty</th>
+                </tr>
+              </thead>
+              <tbody id="stockLogBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="sellDialog" class="modal">
+    <form id="sellForm" method="dialog">
+      <h3 id="sellDialogTitle">Record Sale</h3>
+      <p id="sellDialogMeta"></p>
+      <label>
+        Quantity sold
+        <input id="sellQuantity" type="text" inputmode="numeric" required>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" id="cancelSellButton">Cancel</button>
+        <button type="submit" class="primary-button">Record sale</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="resetDialog" class="modal danger-modal">
+    <form id="resetForm" method="dialog">
+      <h3>Self Destruct Reset</h3>
+      <p>This clears stock, user accounts except the main admin, and logs. Lifetime profit and sales totals stay.</p>
+      <label>
+        Type RESET
+        <input id="resetConfirm" type="text" autocomplete="off">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" id="cancelResetButton">Cancel</button>
+        <button type="submit" class="danger-button">Reset app data</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+(() => {
+  const STORAGE_KEY = "tuck-shop-manager-v1";
+  const DEFAULT_ADMIN = {
+    username: "admin",
+    displayName: "Admin",
+    role: "admin",
+    password: "admin"
+  };
+
+  const money = new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP"
+  });
+  const dateTime = new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+
+  let store;
+  let currentUser = null;
+  let activeTab = "stock";
+  let pendingSaleItemId = null;
+  let toastTimer;
+
+  const elements = {};
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  async function init() {
+    cacheElements();
+    store = await loadStore();
+    bindEvents();
+    renderAuth();
+    updateProfitPreview();
+  }
+
+  function cacheElements() {
+    elements.toast = document.querySelector("#toast");
+    elements.loginView = document.querySelector("#loginView");
+    elements.appShell = document.querySelector("#appShell");
+    elements.loginForm = document.querySelector("#loginForm");
+    elements.loginUsername = document.querySelector("#loginUsername");
+    elements.loginPassword = document.querySelector("#loginPassword");
+    elements.signedInAs = document.querySelector("#signedInAs");
+    elements.logoutButton = document.querySelector("#logoutButton");
+    elements.pageTitle = document.querySelector("#pageTitle");
+    elements.navTabs = document.querySelectorAll(".nav-tab");
+    elements.panels = document.querySelectorAll("[data-panel]");
+
+    elements.stockValue = document.querySelector("#stockValue");
+    elements.potentialProfit = document.querySelector("#potentialProfit");
+    elements.lowStockCount = document.querySelector("#lowStockCount");
+    elements.lifetimeProfit = document.querySelector("#lifetimeProfit");
+
+    elements.itemForm = document.querySelector("#itemForm");
+    elements.itemId = document.querySelector("#itemId");
+    elements.itemName = document.querySelector("#itemName");
+    elements.itemCategory = document.querySelector("#itemCategory");
+    elements.buyPrice = document.querySelector("#buyPrice");
+    elements.sellPrice = document.querySelector("#sellPrice");
+    elements.quantity = document.querySelector("#quantity");
+    elements.lowStock = document.querySelector("#lowStock");
+    elements.profitPreview = document.querySelector("#profitPreview");
+    elements.clearItemFormButton = document.querySelector("#clearItemFormButton");
+    elements.stockSearch = document.querySelector("#stockSearch");
+    elements.stockCountLabel = document.querySelector("#stockCountLabel");
+    elements.stockTableBody = document.querySelector("#stockTableBody");
+
+    elements.sellSearch = document.querySelector("#sellSearch");
+    elements.lowStockList = document.querySelector("#lowStockList");
+    elements.sellGrid = document.querySelector("#sellGrid");
+    elements.sellDialog = document.querySelector("#sellDialog");
+    elements.sellForm = document.querySelector("#sellForm");
+    elements.sellDialogTitle = document.querySelector("#sellDialogTitle");
+    elements.sellDialogMeta = document.querySelector("#sellDialogMeta");
+    elements.sellQuantity = document.querySelector("#sellQuantity");
+    elements.cancelSellButton = document.querySelector("#cancelSellButton");
+
+    elements.adminSalesCount = document.querySelector("#adminSalesCount");
+    elements.adminUnitsSold = document.querySelector("#adminUnitsSold");
+    elements.adminRevenue = document.querySelector("#adminRevenue");
+    elements.adminProfit = document.querySelector("#adminProfit");
+    elements.createUserForm = document.querySelector("#createUserForm");
+    elements.newDisplayName = document.querySelector("#newDisplayName");
+    elements.newUsername = document.querySelector("#newUsername");
+    elements.newPassword = document.querySelector("#newPassword");
+    elements.newRole = document.querySelector("#newRole");
+    elements.passwordForm = document.querySelector("#passwordForm");
+    elements.passwordUser = document.querySelector("#passwordUser");
+    elements.passwordValue = document.querySelector("#passwordValue");
+    elements.peopleProfitBody = document.querySelector("#peopleProfitBody");
+    elements.usersTableBody = document.querySelector("#usersTableBody");
+    elements.salesLogBody = document.querySelector("#salesLogBody");
+    elements.stockLogBody = document.querySelector("#stockLogBody");
+    elements.selfDestructButton = document.querySelector("#selfDestructButton");
+    elements.resetDialog = document.querySelector("#resetDialog");
+    elements.resetForm = document.querySelector("#resetForm");
+    elements.resetConfirm = document.querySelector("#resetConfirm");
+    elements.cancelResetButton = document.querySelector("#cancelResetButton");
+
+    elements.exportButton = document.querySelector("#exportButton");
+    elements.importInput = document.querySelector("#importInput");
+  }
+
+  function bindEvents() {
+    elements.loginForm.addEventListener("submit", handleLogin);
+    elements.logoutButton.addEventListener("click", () => {
+      currentUser = null;
+      renderAuth();
+      showToast("Logged out.");
+    });
+
+    elements.navTabs.forEach((button) => {
+      button.addEventListener("click", () => setActiveTab(button.dataset.tab));
+    });
+
+    elements.itemForm.addEventListener("submit", handleSaveItem);
+    [elements.buyPrice, elements.sellPrice].forEach((input) => {
+      input.addEventListener("input", updateProfitPreview);
+    });
+    elements.clearItemFormButton.addEventListener("click", clearItemForm);
+    elements.stockSearch.addEventListener("input", renderStockTable);
+    elements.sellSearch.addEventListener("input", renderSellGrid);
+    elements.stockTableBody.addEventListener("click", handleStockAction);
+    elements.sellGrid.addEventListener("click", handleSellAction);
+
+    elements.sellForm.addEventListener("submit", handleRecordSale);
+    elements.cancelSellButton.addEventListener("click", () => closeModal(elements.sellDialog));
+
+    elements.createUserForm.addEventListener("submit", handleCreateUser);
+    elements.passwordForm.addEventListener("submit", handlePasswordChange);
+    elements.selfDestructButton.addEventListener("click", () => {
+      elements.resetConfirm.value = "";
+      openModal(elements.resetDialog);
+      elements.resetConfirm.focus();
+    });
+    elements.resetForm.addEventListener("submit", handleSelfDestruct);
+    elements.cancelResetButton.addEventListener("click", () => closeModal(elements.resetDialog));
+
+    elements.exportButton.addEventListener("click", exportBackup);
+    elements.importInput.addEventListener("change", importBackup);
+  }
+
+  async function loadStore() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const fresh = blankStore();
+      await ensurePrimaryAdmin(fresh);
+      saveStore(fresh);
+      return fresh;
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      const migrated = await migrateStore(parsed);
+      saveStore(migrated);
+      return migrated;
+    } catch (error) {
+      console.error(error);
+      const fresh = blankStore();
+      await ensurePrimaryAdmin(fresh);
+      saveStore(fresh);
+      return fresh;
+    }
+  }
+
+  function blankStore() {
+    return {
+      version: 1,
+      users: [],
+      items: [],
+      sales: [],
+      stockEvents: [],
+      lifetime: {
+        revenue: 0,
+        cost: 0,
+        profit: 0,
+        sales: 0,
+        unitsSold: 0
+      },
+      meta: {
+        createdAt: new Date().toISOString(),
+        lastSelfDestructAt: null
+      }
+    };
+  }
+
+  async function migrateStore(value) {
+    const next = blankStore();
+    next.version = 1;
+    next.users = Array.isArray(value.users) ? value.users : [];
+    next.items = Array.isArray(value.items) ? value.items : [];
+    next.sales = Array.isArray(value.sales) ? value.sales : [];
+    next.stockEvents = Array.isArray(value.stockEvents) ? value.stockEvents : [];
+    next.lifetime = {
+      ...next.lifetime,
+      ...(value.lifetime && typeof value.lifetime === "object" ? value.lifetime : {})
+    };
+    next.meta = {
+      ...next.meta,
+      ...(value.meta && typeof value.meta === "object" ? value.meta : {})
+    };
+
+    next.users = next.users
+      .filter((user) => user && user.username)
+      .map((user) => ({
+        id: user.id || uid("user"),
+        username: normalizeUsername(user.username),
+        displayName: String(user.displayName || user.username),
+        role: user.role === "admin" ? "admin" : "seller",
+        passwordHash: user.passwordHash,
+        salt: user.salt,
+        active: user.active !== false,
+        createdAt: user.createdAt || new Date().toISOString()
+      }));
+
+    next.items = next.items
+      .filter((item) => item && item.name)
+      .map((item) => ({
+        id: item.id || uid("item"),
+        name: String(item.name),
+        category: String(item.category || "General"),
+        buyPrice: roundMoney(item.buyPrice),
+        sellPrice: roundMoney(item.sellPrice),
+        quantity: clampInteger(item.quantity),
+        lowStock: clampInteger(item.lowStock ?? 5),
+        createdAt: item.createdAt || new Date().toISOString(),
+        updatedAt: item.updatedAt || new Date().toISOString(),
+        addedBy: item.addedBy || null
+      }));
+
+    await ensurePrimaryAdmin(next);
+    return next;
+  }
+
+  async function ensurePrimaryAdmin(targetStore) {
+    let admin = targetStore.users.find((user) => user.username === DEFAULT_ADMIN.username);
+    if (!admin) {
+      admin = {
+        id: uid("user"),
+        username: DEFAULT_ADMIN.username,
+        displayName: DEFAULT_ADMIN.displayName,
+        role: DEFAULT_ADMIN.role,
+        active: true,
+        createdAt: new Date().toISOString()
+      };
+      targetStore.users.unshift(admin);
+    }
+
+    if (!admin.salt || !admin.passwordHash) {
+      admin.salt = uid("salt");
+      admin.passwordHash = await hashPassword(DEFAULT_ADMIN.password, admin.salt);
+    }
+    admin.role = "admin";
+    admin.active = true;
+  }
+
+  function saveStore(targetStore = store) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(targetStore));
+  }
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    const username = normalizeUsername(elements.loginUsername.value);
+    const password = elements.loginPassword.value;
+    const user = store.users.find((candidate) => candidate.username === username && candidate.active);
+
+    if (!user || !(await verifyPassword(user, password))) {
+      showToast("Login failed. Check the username and password.");
+      return;
+    }
+
+    currentUser = user;
+    elements.loginForm.reset();
+    activeTab = user.role === "admin" ? "stock" : "sell";
+    renderAuth();
+    showToast(`Welcome, ${user.displayName}.`);
+  }
+
+  function renderAuth() {
+    const signedIn = Boolean(currentUser);
+    elements.loginView.classList.toggle("is-hidden", signedIn);
+    elements.appShell.classList.toggle("is-hidden", !signedIn);
+
+    if (!signedIn) {
+      setTimeout(() => elements.loginUsername.focus(), 0);
+      return;
+    }
+
+    currentUser = store.users.find((user) => user.id === currentUser.id) || null;
+    if (!currentUser) {
+      renderAuth();
+      return;
+    }
+
+    if (!isAdmin() && activeTab === "admin") {
+      activeTab = "sell";
+    }
+
+    elements.signedInAs.textContent = `${currentUser.displayName} (${currentUser.role})`;
+    document.querySelectorAll(".admin-only").forEach((node) => {
+      node.classList.toggle("is-hidden", !isAdmin());
+    });
+    renderAll();
+  }
+
+  function renderAll() {
+    setActiveTab(activeTab, false);
+    renderSummary();
+    renderStockTable();
+    renderLowStockList();
+    renderSellGrid();
+    renderAdmin();
+  }
+
+  function setActiveTab(tab, render = true) {
+    if (tab === "admin" && !isAdmin()) {
+      tab = "sell";
+    }
+    activeTab = tab;
+
+    const titles = {
+      stock: "Stock Management",
+      sell: "Selling",
+      admin: "Admin"
+    };
+    elements.pageTitle.textContent = titles[tab] || "Tuck Shop";
+
+    elements.navTabs.forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.tab === tab);
+    });
+    elements.panels.forEach((panel) => {
+      panel.classList.toggle("is-hidden", panel.dataset.panel !== tab);
+    });
+
+    if (render) {
+      renderAll();
+    }
+  }
+
+  function renderSummary() {
+    const totals = store.items.reduce(
+      (acc, item) => {
+        acc.stockValue += item.buyPrice * item.quantity;
+        acc.potentialProfit += (item.sellPrice - item.buyPrice) * item.quantity;
+        if (isLowStock(item)) {
+          acc.lowStock += 1;
+        }
+        return acc;
+      },
+      { stockValue: 0, potentialProfit: 0, lowStock: 0 }
+    );
+
+    elements.stockValue.textContent = money.format(roundMoney(totals.stockValue));
+    elements.potentialProfit.textContent = money.format(roundMoney(totals.potentialProfit));
+    elements.lowStockCount.textContent = String(totals.lowStock);
+    elements.lifetimeProfit.textContent = money.format(roundMoney(store.lifetime.profit));
+  }
+
+  function handleSaveItem(event) {
+    event.preventDefault();
+    const itemId = elements.itemId.value;
+    const itemData = {
+      name: elements.itemName.value.trim(),
+      category: elements.itemCategory.value.trim() || "General",
+      buyPrice: getMoneyInput(elements.buyPrice),
+      sellPrice: getMoneyInput(elements.sellPrice),
+      quantity: getIntegerInput(elements.quantity),
+      lowStock: getIntegerInput(elements.lowStock),
+      updatedAt: new Date().toISOString()
+    };
+
+    if (!itemData.name) {
+      showToast("Enter an item name.");
+      return;
+    }
+    if (itemData.sellPrice < itemData.buyPrice) {
+      showToast("Selling price is below bought price.");
+    }
+
+    if (itemId) {
+      const item = findItem(itemId);
+      if (!item) {
+        showToast("That item could not be found.");
+        return;
+      }
+      const quantityChange = itemData.quantity - item.quantity;
+      Object.assign(item, itemData);
+      logStockEvent({
+        item,
+        action: quantityChange > 0 ? "Added stock" : quantityChange < 0 ? "Adjusted stock" : "Edited item",
+        quantity: quantityChange
+      });
+      showToast(`${item.name} updated.`);
+    } else {
+      const item = {
+        id: uid("item"),
+        ...itemData,
+        createdAt: new Date().toISOString(),
+        addedBy: currentUser.id
+      };
+      store.items.push(item);
+      logStockEvent({
+        item,
+        action: "Created item",
+        quantity: item.quantity
+      });
+      showToast(`${item.name} added to stock.`);
+    }
+
+    saveStore();
+    clearItemForm();
+    renderAll();
+  }
+
+  function clearItemForm() {
+    elements.itemForm.reset();
+    elements.itemId.value = "";
+    elements.lowStock.value = "5";
+    elements.itemForm.querySelector("button[type='submit']").textContent = "Save item";
+    updateProfitPreview();
+  }
+
+  function updateProfitPreview() {
+    const profit = getMoneyInput(elements.sellPrice) - getMoneyInput(elements.buyPrice);
+    elements.profitPreview.textContent = money.format(roundMoney(profit));
+  }
+
+  function renderStockTable() {
+    const query = elements.stockSearch.value.trim().toLowerCase();
+    const items = sortedItems().filter((item) => itemMatches(item, query));
+    elements.stockCountLabel.textContent = `${items.length} item${items.length === 1 ? "" : "s"}`;
+
+    if (!items.length) {
+      elements.stockTableBody.innerHTML = `<tr><td colspan="7" class="empty-state">No stock items yet.</td></tr>`;
+      return;
+    }
+
+    elements.stockTableBody.innerHTML = items.map((item) => {
+      const profitEach = item.sellPrice - item.buyPrice;
+      return `
+        <tr>
+          <td>
+            <div class="item-title">
+              <strong>${escapeHtml(item.name)}</strong>
+              <span>${escapeHtml(item.category)}</span>
+            </div>
+          </td>
+          <td>${money.format(item.buyPrice)}</td>
+          <td>${money.format(item.sellPrice)}</td>
+          <td>${money.format(roundMoney(profitEach))}</td>
+          <td>${item.quantity}</td>
+          <td>${stockStatusBadge(item)}</td>
+          <td>
+            <div class="actions-row">
+              <button type="button" class="icon-button" data-action="add" data-id="${item.id}" title="Add stock">+ Stock</button>
+              <button type="button" class="icon-button" data-action="edit" data-id="${item.id}" title="Edit item">Edit</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function handleStockAction(event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button) {
+      return;
+    }
+    const item = findItem(button.dataset.id);
+    if (!item) {
+      showToast("That item could not be found.");
+      return;
+    }
+
+    if (button.dataset.action === "edit") {
+      populateItemForm(item);
+      setActiveTab("stock");
+      elements.itemName.focus();
+      return;
+    }
+
+    if (button.dataset.action === "add") {
+      const amount = window.prompt(`How many ${item.name} are you adding?`);
+      if (amount === null) {
+        return;
+      }
+      const quantity = parsePositiveInteger(amount);
+      if (!quantity) {
+        showToast("Enter a whole number greater than 0.");
+        return;
+      }
+      item.quantity += quantity;
+      item.updatedAt = new Date().toISOString();
+      logStockEvent({ item, action: "Added stock", quantity });
+      saveStore();
+      renderAll();
+      showToast(`${quantity} ${item.name} added.`);
+    }
+  }
+
+  function populateItemForm(item) {
+    elements.itemId.value = item.id;
+    elements.itemName.value = item.name;
+    elements.itemCategory.value = item.category;
+    elements.buyPrice.value = item.buyPrice.toFixed(2);
+    elements.sellPrice.value = item.sellPrice.toFixed(2);
+    elements.quantity.value = item.quantity;
+    elements.lowStock.value = item.lowStock;
+    elements.itemForm.querySelector("button[type='submit']").textContent = "Update item";
+    updateProfitPreview();
+  }
+
+  function renderLowStockList() {
+    const lowItems = sortedItems().filter(isLowStock);
+    if (!lowItems.length) {
+      elements.lowStockList.innerHTML = `<span class="badge">Stock levels healthy</span>`;
+      return;
+    }
+    elements.lowStockList.innerHTML = lowItems.map((item) => {
+      const state = item.quantity === 0 ? "danger" : "warning";
+      return `<span class="badge ${state}">${escapeHtml(item.name)}: ${item.quantity} left</span>`;
+    }).join("");
+  }
+
+  function renderSellGrid() {
+    const query = elements.sellSearch.value.trim().toLowerCase();
+    const items = sortedItems().filter((item) => itemMatches(item, query));
+
+    if (!items.length) {
+      elements.sellGrid.innerHTML = `<div class="empty-state">No items match that search.</div>`;
+      return;
+    }
+
+    elements.sellGrid.innerHTML = items.map((item) => {
+      const profitEach = roundMoney(item.sellPrice - item.buyPrice);
+      const disabled = item.quantity <= 0 ? "disabled" : "";
+      return `
+        <article class="sell-card">
+          <header>
+            <div>
+              <h4>${escapeHtml(item.name)}</h4>
+              <p>${escapeHtml(item.category)}</p>
+            </div>
+            ${stockStatusBadge(item)}
+          </header>
+          <div class="sell-metrics">
+            <div><span>Stock</span><strong>${item.quantity}</strong></div>
+            <div><span>Sell</span><strong>${money.format(item.sellPrice)}</strong></div>
+            <div><span>Profit</span><strong>${money.format(profitEach)}</strong></div>
+          </div>
+          <button type="button" class="icon-button sell-action" data-sell-id="${item.id}" ${disabled}>Sell item</button>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function handleSellAction(event) {
+    const button = event.target.closest("button[data-sell-id]");
+    if (!button) {
+      return;
+    }
+    const item = findItem(button.dataset.sellId);
+    if (!item) {
+      showToast("That item could not be found.");
+      return;
+    }
+    if (item.quantity <= 0) {
+      showToast(`${item.name} is out of stock.`);
+      return;
+    }
+
+    pendingSaleItemId = item.id;
+    elements.sellDialogTitle.textContent = `Sell ${item.name}`;
+    elements.sellDialogMeta.textContent = `${item.quantity} in stock at ${money.format(item.sellPrice)} each.`;
+    elements.sellQuantity.value = "1";
+    elements.sellQuantity.max = String(item.quantity);
+    openModal(elements.sellDialog);
+    elements.sellQuantity.focus();
+    elements.sellQuantity.select();
+  }
+
+  function handleRecordSale(event) {
+    event.preventDefault();
+    const item = findItem(pendingSaleItemId);
+    if (!item) {
+      showToast("That item could not be found.");
+      closeModal(elements.sellDialog);
+      return;
+    }
+
+    const quantity = getIntegerInput(elements.sellQuantity);
+    if (quantity <= 0) {
+      showToast("Enter a quantity greater than 0.");
+      return;
+    }
+    if (quantity > item.quantity) {
+      showToast(`Only ${item.quantity} ${item.name} left in stock.`);
+      return;
+    }
+
+    const revenue = roundMoney(item.sellPrice * quantity);
+    const cost = roundMoney(item.buyPrice * quantity);
+    const profit = roundMoney(revenue - cost);
+    const sale = {
+      id: uid("sale"),
+      itemId: item.id,
+      itemName: item.name,
+      quantity,
+      buyPrice: item.buyPrice,
+      sellPrice: item.sellPrice,
+      revenue,
+      cost,
+      profit,
+      sellerId: currentUser.id,
+      sellerName: currentUser.displayName,
+      createdAt: new Date().toISOString()
+    };
+
+    item.quantity -= quantity;
+    item.updatedAt = new Date().toISOString();
+    store.sales.unshift(sale);
+    store.lifetime.revenue = roundMoney(store.lifetime.revenue + revenue);
+    store.lifetime.cost = roundMoney(store.lifetime.cost + cost);
+    store.lifetime.profit = roundMoney(store.lifetime.profit + profit);
+    store.lifetime.sales += 1;
+    store.lifetime.unitsSold += quantity;
+
+    saveStore();
+    closeModal(elements.sellDialog);
+    pendingSaleItemId = null;
+    renderAll();
+    showToast(`Sale recorded. Profit: ${money.format(profit)}.`);
+  }
+
+  async function handleCreateUser(event) {
+    event.preventDefault();
+    if (!isAdmin()) {
+      showToast("Only admin can create accounts.");
+      return;
+    }
+
+    const username = normalizeUsername(elements.newUsername.value);
+    const displayName = elements.newDisplayName.value.trim();
+    const password = elements.newPassword.value;
+    const role = elements.newRole.value === "admin" ? "admin" : "seller";
+
+    if (!username || !displayName || password.length < 4) {
+      showToast("Complete the account details.");
+      return;
+    }
+    if (store.users.some((user) => user.username === username)) {
+      showToast("That username already exists.");
+      return;
+    }
+
+    const salt = uid("salt");
+    store.users.push({
+      id: uid("user"),
+      username,
+      displayName,
+      role,
+      passwordHash: await hashPassword(password, salt),
+      salt,
+      active: true,
+      createdAt: new Date().toISOString()
+    });
+
+    saveStore();
+    elements.createUserForm.reset();
+    renderAdmin();
+    showToast(`${displayName} account created.`);
+  }
+
+  async function handlePasswordChange(event) {
+    event.preventDefault();
+    if (!isAdmin()) {
+      showToast("Only admin can change passwords.");
+      return;
+    }
+
+    const user = store.users.find((candidate) => candidate.id === elements.passwordUser.value);
+    if (!user) {
+      showToast("Choose an account.");
+      return;
+    }
+
+    const password = elements.passwordValue.value;
+    if (password.length < 4) {
+      showToast("Use at least 4 characters.");
+      return;
+    }
+
+    user.salt = uid("salt");
+    user.passwordHash = await hashPassword(password, user.salt);
+    saveStore();
+    elements.passwordValue.value = "";
+    showToast(`${user.displayName} password updated.`);
+  }
+
+  async function handleSelfDestruct(event) {
+    event.preventDefault();
+    if (elements.resetConfirm.value !== "RESET") {
+      showToast("Type RESET to confirm.");
+      return;
+    }
+
+    const lifetime = { ...store.lifetime };
+    let admin = store.users.find((user) => user.username === DEFAULT_ADMIN.username);
+    if (!admin) {
+      admin = currentUser && currentUser.role === "admin" ? currentUser : null;
+    }
+
+    const next = blankStore();
+    if (admin) {
+      next.users = [{ ...admin, role: "admin", active: true }];
+    }
+    next.lifetime = lifetime;
+    next.meta.createdAt = store.meta.createdAt || new Date().toISOString();
+    next.meta.lastSelfDestructAt = new Date().toISOString();
+    await ensurePrimaryAdmin(next);
+
+    store = next;
+    currentUser = store.users.find((user) => user.username === DEFAULT_ADMIN.username);
+    saveStore();
+    closeModal(elements.resetDialog);
+    renderAuth();
+    showToast("Reset complete. Lifetime totals were kept.");
+  }
+
+  function renderAdmin() {
+    if (!isAdmin()) {
+      return;
+    }
+
+    elements.adminSalesCount.textContent = String(store.lifetime.sales);
+    elements.adminUnitsSold.textContent = String(store.lifetime.unitsSold);
+    elements.adminRevenue.textContent = money.format(roundMoney(store.lifetime.revenue));
+    elements.adminProfit.textContent = money.format(roundMoney(store.lifetime.profit));
+    renderPasswordUserOptions();
+    renderPeopleProfit();
+    renderUsersTable();
+    renderSalesLog();
+    renderStockLog();
+  }
+
+  function renderPasswordUserOptions() {
+    const selected = elements.passwordUser.value;
+    elements.passwordUser.innerHTML = store.users.map((user) => {
+      const role = user.role === "admin" ? "Admin" : "Seller";
+      return `<option value="${user.id}">${escapeHtml(user.displayName)} (${role})</option>`;
+    }).join("");
+    if (store.users.some((user) => user.id === selected)) {
+      elements.passwordUser.value = selected;
+    }
+  }
+
+  function renderPeopleProfit() {
+    const people = new Map();
+    store.sales.forEach((sale) => {
+      const id = sale.sellerId || sale.sellerName || "unknown";
+      if (!people.has(id)) {
+        people.set(id, {
+          name: sale.sellerName || "Unknown",
+          sales: 0,
+          units: 0,
+          revenue: 0,
+          profit: 0
+        });
+      }
+      const row = people.get(id);
+      row.sales += 1;
+      row.units += sale.quantity;
+      row.revenue += sale.revenue;
+      row.profit += sale.profit;
+    });
+
+    const rows = [...people.values()].sort((a, b) => b.profit - a.profit);
+    if (!rows.length) {
+      elements.peopleProfitBody.innerHTML = `<tr><td colspan="5" class="empty-state">No sales recorded yet.</td></tr>`;
+      return;
+    }
+
+    elements.peopleProfitBody.innerHTML = rows.map((row) => `
+      <tr>
+        <td>${escapeHtml(row.name)}</td>
+        <td>${row.sales}</td>
+        <td>${row.units}</td>
+        <td>${money.format(roundMoney(row.revenue))}</td>
+        <td>${money.format(roundMoney(row.profit))}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderUsersTable() {
+    elements.usersTableBody.innerHTML = store.users.map((user) => `
+      <tr>
+        <td>${escapeHtml(user.displayName)}</td>
+        <td>${escapeHtml(user.username)}</td>
+        <td><span class="badge">${user.role === "admin" ? "Admin" : "Seller"}</span></td>
+        <td>${formatDate(user.createdAt)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderSalesLog() {
+    if (!store.sales.length) {
+      elements.salesLogBody.innerHTML = `<tr><td colspan="6" class="empty-state">No sales recorded yet.</td></tr>`;
+      return;
+    }
+
+    elements.salesLogBody.innerHTML = store.sales.slice(0, 80).map((sale) => `
+      <tr>
+        <td>${formatDate(sale.createdAt)}</td>
+        <td>${escapeHtml(sale.sellerName)}</td>
+        <td>${escapeHtml(sale.itemName)}</td>
+        <td>${sale.quantity}</td>
+        <td>${money.format(roundMoney(sale.revenue))}</td>
+        <td>${money.format(roundMoney(sale.profit))}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderStockLog() {
+    if (!store.stockEvents.length) {
+      elements.stockLogBody.innerHTML = `<tr><td colspan="5" class="empty-state">No stock activity yet.</td></tr>`;
+      return;
+    }
+
+    elements.stockLogBody.innerHTML = store.stockEvents.slice(0, 100).map((event) => `
+      <tr>
+        <td>${formatDate(event.createdAt)}</td>
+        <td>${escapeHtml(event.userName)}</td>
+        <td>${escapeHtml(event.action)}</td>
+        <td>${escapeHtml(event.itemName)}</td>
+        <td>${formatQuantity(event.quantity)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function exportBackup() {
+    if (!isAdmin()) {
+      showToast("Only admin can make backups.");
+      return;
+    }
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    const date = new Date().toISOString().slice(0, 10);
+    link.href = URL.createObjectURL(blob);
+    link.download = `tuck-shop-backup-${date}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
+    showToast("Backup downloaded.");
+  }
+
+  function importBackup(event) {
+    if (!isAdmin()) {
+      showToast("Only admin can restore backups.");
+      event.target.value = "";
+      return;
+    }
+
+    const file = event.target.files[0];
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.addEventListener("load", async () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const next = await migrateStore(parsed);
+        store = next;
+        currentUser = store.users.find((user) => user.id === currentUser.id) || null;
+        saveStore();
+        event.target.value = "";
+        renderAuth();
+        showToast("Backup restored.");
+      } catch (error) {
+        console.error(error);
+        event.target.value = "";
+        showToast("That backup file could not be restored.");
+      }
+    });
+    reader.readAsText(file);
+  }
+
+  function logStockEvent({ item, action, quantity }) {
+    store.stockEvents.unshift({
+      id: uid("stock"),
+      itemId: item.id,
+      itemName: item.name,
+      action,
+      quantity,
+      userId: currentUser.id,
+      userName: currentUser.displayName,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  function sortedItems() {
+    return [...store.items].sort((a, b) => {
+      const byStatus = stockWeight(a) - stockWeight(b);
+      if (byStatus !== 0) {
+        return byStatus;
+      }
+      return a.name.localeCompare(b.name);
+    });
+  }
+
+  function itemMatches(item, query) {
+    if (!query) {
+      return true;
+    }
+    return `${item.name} ${item.category}`.toLowerCase().includes(query);
+  }
+
+  function stockWeight(item) {
+    if (item.quantity === 0) {
+      return 0;
+    }
+    if (isLowStock(item)) {
+      return 1;
+    }
+    return 2;
+  }
+
+  function isLowStock(item) {
+    return item.quantity <= item.lowStock;
+  }
+
+  function stockStatusBadge(item) {
+    if (item.quantity === 0) {
+      return `<span class="badge danger">Out</span>`;
+    }
+    if (isLowStock(item)) {
+      return `<span class="badge warning">Low</span>`;
+    }
+    return `<span class="badge">Good</span>`;
+  }
+
+  function findItem(id) {
+    return store.items.find((item) => item.id === id);
+  }
+
+  function isAdmin() {
+    return currentUser && currentUser.role === "admin";
+  }
+
+  async function verifyPassword(user, password) {
+    return user.passwordHash === await hashPassword(password, user.salt);
+  }
+
+  async function hashPassword(password, salt) {
+    const input = `${salt}:${password}`;
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      const data = new TextEncoder().encode(input);
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(digest)]
+        .map((byte) => byte.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    let hash = 0;
+    for (let index = 0; index < input.length; index += 1) {
+      hash = ((hash << 5) - hash + input.charCodeAt(index)) | 0;
+    }
+    return `fallback-${Math.abs(hash)}`;
+  }
+
+  function openModal(dialog) {
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+      return;
+    }
+    dialog.setAttribute("open", "");
+  }
+
+  function closeModal(dialog) {
+    if (typeof dialog.close === "function") {
+      dialog.close();
+      return;
+    }
+    dialog.removeAttribute("open");
+  }
+
+  function getMoneyInput(input) {
+    return roundMoney(Number(input.value || 0));
+  }
+
+  function getIntegerInput(input) {
+    return clampInteger(input.value);
+  }
+
+  function parsePositiveInteger(value) {
+    const number = Number(value);
+    if (!Number.isInteger(number) || number <= 0) {
+      return null;
+    }
+    return number;
+  }
+
+  function clampInteger(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number) || number < 0) {
+      return 0;
+    }
+    return Math.floor(number);
+  }
+
+  function roundMoney(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) {
+      return 0;
+    }
+    return Math.round((number + Number.EPSILON) * 100) / 100;
+  }
+
+  function normalizeUsername(value) {
+    return String(value || "").trim().toLowerCase();
+  }
+
+  function uid(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  function formatDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return "Unknown";
+    }
+    return dateTime.format(date);
+  }
+
+  function formatQuantity(value) {
+    const number = Number(value);
+    if (!number) {
+      return "0";
+    }
+    return number > 0 ? `+${number}` : String(number);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => {
+      elements.toast.classList.remove("is-visible");
+    }, 3200);
+  }
+})();
+
+</script>
+</body>
+</html>
